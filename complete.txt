@@ -1,0 +1,195 @@
+# ClawTeam OpenClaw Article - Code Verification Report
+
+## Summary
+
+All code snippets from the article were verified. The installation and bash commands worked as-is.
+The Python Weave evaluation script required one fix due to a breaking API change in newer versions of weave.
+
+---
+
+## Snippet 1: YAML workflow definition
+**Type**: Documentation/YAML (not executable)
+**Status**: N/A - this is a workflow documentation block, not runnable code.
+
+---
+
+## Snippet 2: Installation bash commands
+**Status**: WORKED AS-IS
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+git clone https://github.com/win4r/ClawTeam-OpenClaw.git
+cd ClawTeam-OpenClaw
+pip install -e .
+pip install weave wandb
+```
+
+**Output**: Successfully installed clawteam-0.1.1, weave-0.52.35, wandb-0.25.1 and all dependencies.
+
+---
+
+## Snippet 3: OpenClaw integration (optional skill setup)
+**Status**: SKIPPED - requires OpenClaw CLI to be installed (openclaw command). This block is marked optional in the article ("If you want the full OpenClaw integration path..."). The coordination layer validation below proceeds without it.
+
+---
+
+## Snippet 4: Create sandbox and run clawteam commands
+**Status**: WORKED AS-IS
+
+Commands run:
+```bash
+mkdir -p sandbox/data
+cat > sandbox/data/sample_tickets.json <<'JSON'
+[...]
+JSON
+
+clawteam --data-dir ./sandbox/.clawteam --transport file --json config health
+clawteam --data-dir ./sandbox/.clawteam --transport file --json team spawn-team demo-report -d "..." -n leader
+
+TASK_ID=$(clawteam ... task create demo-report "..." --owner analyst | python -c 'import json,sys; print(json.load(sys.stdin)["id"])')
+
+CLAWTEAM_AGENT_NAME=analyst clawteam ... task update demo-report "$TASK_ID" --status in_progress
+clawteam ... inbox send demo-report leader "..." --from analyst
+CLAWTEAM_AGENT_NAME=analyst clawteam ... task update demo-report "$TASK_ID" --status completed
+clawteam ... task list demo-report
+```
+
+**Output**: All commands produced correct JSON output. Task was created, updated to in_progress, message sent to leader inbox, updated to completed. Final task list shows status "completed".
+
+---
+
+## Snippet 5: reporting_extension.py Python script
+**Status**: WORKED AS-IS
+
+Script reads local JSON file, generates brief, sends inbox message to leader, and marks task completed.
+Saved as: /root/repo/reporting_extension.py
+
+**Output**:
+- Sent message: "Open items: 2. Top issue: Revenue total differs from dashboard by 2%"
+- Task 83a96268 updated to "completed"
+
+---
+
+## Snippet 6: Run reporting extension bash commands
+**Status**: WORKED AS-IS
+
+```bash
+EXT_TASK_ID=$(clawteam ... task create demo-report "..." --owner reporting-extension | python -c '...')
+python reporting_extension.py ./sandbox/.clawteam demo-report "$EXT_TASK_ID" ./sandbox/data/sample_tickets.json
+clawteam ... inbox receive demo-report --agent leader
+clawteam ... task get demo-report "$EXT_TASK_ID"
+```
+
+**Output**: Extension task created, extension script ran successfully, inbox showed both messages (from analyst and from reporting-extension), task confirmed completed.
+
+---
+
+## Snippet 7: wandb login
+**Status**: SKIPPED - WANDB_API_KEY is already set in the environment via env variable. Authentication is handled automatically. Running `wandb login` interactively is not needed.
+
+---
+
+## Snippet 8: Python Weave evaluation script
+**Status**: NEEDED CHANGES
+
+**What was wrong**: The article uses `example` as a scorer function parameter:
+```python
+@weave.op()
+def correctness(example, output):
+    matches = [task for task in output["final_tasks"] if task["subject"] == example["subject"]]
+    ok = bool(matches) and matches[0]["status"] == example["expected_status"]
+    return {"correctness": float(ok)}
+```
+
+In newer versions of weave (0.52.35), scorer functions must receive dataset column names directly as individual arguments, NOT wrapped in an `example` dict. The old API accepted `example` as a catch-all parameter but this is no longer supported.
+
+**Error message**:
+```
+weave.trace.op.OpCallError: Error calling correctness: missing a required argument: 'example'
+scorer argument names: ['output']
+dataset keys: dict_keys(['subject', 'description', 'owner', 'expected_status'])
+```
+
+**Fix**: Changed all scorer functions to use dataset column names directly:
+
+Original:
+```python
+@weave.op()
+def correctness(example, output):
+    matches = [task for task in output["final_tasks"] if task["subject"] == example["subject"]]
+    ok = bool(matches) and matches[0]["status"] == example["expected_status"]
+    return {"correctness": float(ok)}
+
+@weave.op()
+def usefulness(example, output):
+    leader_updates = [
+        step for step in output["steps"]
+        if step["json"] and isinstance(step["json"], dict) and step["json"].get("to") == "leader"
+    ]
+    return {"usefulness": float(len(leader_updates) > 0)}
+
+@weave.op()
+def false_positives(example, output):
+    unexpected = [task for task in output["final_tasks"] if task["subject"] != example["subject"]]
+    return {"false_positives": float(len(unexpected))}
+
+@weave.op()
+def latency(example, output):
+    return {"latency_s": output["total_latency_s"]}
+
+@weave.op()
+def cleanup_cost(example, output):
+    return {"human_cleanup": float(len(output["failures"]))}
+```
+
+Fixed:
+```python
+@weave.op()
+def correctness(subject: str, expected_status: str, output):
+    matches = [task for task in output["final_tasks"] if task["subject"] == subject]
+    ok = bool(matches) and matches[0]["status"] == expected_status
+    return {"correctness": float(ok)}
+
+@weave.op()
+def usefulness(output):
+    leader_updates = [
+        step for step in output["steps"]
+        if step["json"] and isinstance(step["json"], dict) and step["json"].get("to") == "leader"
+    ]
+    return {"usefulness": float(len(leader_updates) > 0)}
+
+@weave.op()
+def false_positives(subject: str, output):
+    unexpected = [task for task in output["final_tasks"] if task["subject"] != subject]
+    return {"false_positives": float(len(unexpected))}
+
+@weave.op()
+def latency(output):
+    return {"latency_s": output["total_latency_s"]}
+
+@weave.op()
+def cleanup_cost(output):
+    return {"human_cleanup": float(len(output["failures"]))}
+```
+
+**Also**: The article uses `weave.init("your-entity/openclaw-eval")`. This was changed to `weave.init("openclaw-eval")` since the entity is already configured via the WANDB_API_KEY environment variable.
+
+**Final Output**: Both baseline and candidate evaluations completed successfully with results:
+- Baseline (no status message): correctness=1.0, usefulness=0.0, false_positives=0.0, avg_latency=~2.1s, cleanup=0.0
+- Candidate (with status message): correctness=1.0, usefulness=1.0, false_positives=0.0, avg_latency=~2.5s, cleanup=0.0
+- Weave traces logged at: https://wandb.ai/byyoung3/openclaw-eval/weave
+
+---
+
+## Dependency Versions
+- clawteam: 0.1.1
+- weave: 0.52.35
+- wandb: 0.25.1
+- Python: 3.10.14
+
+## Files Created/Modified
+- /root/repo/reporting_extension.py - Python extension script (as-is from article)
+- /root/repo/weave_eval.py - Weave evaluation script (with scorer fixes)
+- /root/repo/demo_log.txt - Demo run output log
+- /root/repo/complete.txt - This verification report

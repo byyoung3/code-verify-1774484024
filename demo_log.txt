@@ -1,0 +1,86 @@
+[36m[1mweave[0m: Logged in as Weights & Biases user: byyoung3.
+[36m[1mweave[0m: View Weave data at https://wandb.ai/byyoung3/openclaw-eval/weave
+[36m[1mweave[0m: 🍩 https://wandb.ai/byyoung3/openclaw-eval/r/call/019d2784-821b-7d14-9079-0cfe0f3d230f
+[36m[1mweave[0m: Evaluated 1 of 2 examples
+[36m[1mweave[0m: Evaluated 2 of 2 examples
+[36m[1mweave[0m: Evaluation summary {
+[36m[1mweave[0m:   "output": {
+[36m[1mweave[0m:     "send_status_message": {
+[36m[1mweave[0m:       "true_count": 0,
+[36m[1mweave[0m:       "true_fraction": 0.0
+[36m[1mweave[0m:     },
+[36m[1mweave[0m:     "total_latency_s": {
+[36m[1mweave[0m:       "mean": 2.1245000000000003
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "correctness": {
+[36m[1mweave[0m:     "correctness": {
+[36m[1mweave[0m:       "mean": 1.0
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "usefulness": {
+[36m[1mweave[0m:     "usefulness": {
+[36m[1mweave[0m:       "mean": 0.0
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "false_positives": {
+[36m[1mweave[0m:     "false_positives": {
+[36m[1mweave[0m:       "mean": 0.0
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "latency": {
+[36m[1mweave[0m:     "latency_s": {
+[36m[1mweave[0m:       "mean": 2.1245000000000003
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "cleanup_cost": {
+[36m[1mweave[0m:     "human_cleanup": {
+[36m[1mweave[0m:       "mean": 0.0
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "model_latency": {
+[36m[1mweave[0m:     "mean": 2.6663047075271606
+[36m[1mweave[0m:   }
+[36m[1mweave[0m: }
+[36m[1mweave[0m: 🍩 https://wandb.ai/byyoung3/openclaw-eval/r/call/019d2784-8d77-7259-8565-a0eaafd1700f
+[36m[1mweave[0m: Evaluated 1 of 2 examples
+[36m[1mweave[0m: Evaluated 2 of 2 examples
+[36m[1mweave[0m: Evaluation summary {
+[36m[1mweave[0m:   "output": {
+[36m[1mweave[0m:     "send_status_message": {
+[36m[1mweave[0m:       "true_count": 2,
+[36m[1mweave[0m:       "true_fraction": 1.0
+[36m[1mweave[0m:     },
+[36m[1mweave[0m:     "total_latency_s": {
+[36m[1mweave[0m:       "mean": 2.533
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "correctness": {
+[36m[1mweave[0m:     "correctness": {
+[36m[1mweave[0m:       "mean": 1.0
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "usefulness": {
+[36m[1mweave[0m:     "usefulness": {
+[36m[1mweave[0m:       "mean": 1.0
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "false_positives": {
+[36m[1mweave[0m:     "false_positives": {
+[36m[1mweave[0m:       "mean": 0.0
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "latency": {
+[36m[1mweave[0m:     "latency_s": {
+[36m[1mweave[0m:       "mean": 2.533
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "cleanup_cost": {
+[36m[1mweave[0m:     "human_cleanup": {
+[36m[1mweave[0m:       "mean": 0.0
+[36m[1mweave[0m:     }
+[36m[1mweave[0m:   },
+[36m[1mweave[0m:   "model_latency": {
+[36m[1mweave[0m:     "mean": 3.185089111328125
+[36m[1mweave[0m:   }
+[36m[1mweave[0m: }
