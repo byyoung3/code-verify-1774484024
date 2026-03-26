@@ -1,0 +1,8 @@
+{
+  "type": "message",
+  "from": "analyst",
+  "to": "leader",
+  "content": "Started the incident brief from sample_tickets.json",
+  "requestId": "c18f44d0b1b3",
+  "timestamp": "2026-03-26T00:19:55.650901+00:00"
+}

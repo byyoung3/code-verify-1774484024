@@ -1,0 +1,8 @@
+{
+  "type": "message",
+  "from": "reporting-extension",
+  "to": "leader",
+  "content": "Open items: 2. Top issue: Revenue total differs from dashboard by 2%",
+  "requestId": "ae1020c6ae82",
+  "timestamp": "2026-03-26T00:20:14.331925+00:00"
+}

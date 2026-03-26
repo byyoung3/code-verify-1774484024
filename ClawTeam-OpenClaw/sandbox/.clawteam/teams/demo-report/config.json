@@ -1,0 +1,16 @@
+{
+  "name": "demo-report",
+  "description": "Read local sample data and produce a short internal brief",
+  "leadAgentId": "fc774665d676",
+  "createdAt": "2026-03-26T00:19:46.642896+00:00",
+  "members": [
+    {
+      "name": "leader",
+      "user": "",
+      "agentId": "fc774665d676",
+      "agentType": "leader",
+      "joinedAt": "2026-03-26T00:19:46.642862+00:00"
+    }
+  ],
+  "budgetCents": 0.0
+}

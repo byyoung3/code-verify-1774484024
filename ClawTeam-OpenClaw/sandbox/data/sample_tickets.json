@@ -1,0 +1,5 @@
+[
+  {"id": 1, "status": "open", "owner": "analytics", "summary": "Revenue total differs from dashboard by 2%"},
+  {"id": 2, "status": "open", "owner": "finance", "summary": "CSV export is missing March rows"},
+  {"id": 3, "status": "closed", "owner": "ops", "summary": "Nightly pipeline recovered after retry"}
+]
